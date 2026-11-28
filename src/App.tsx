@@ -11,58 +11,52 @@ import { HeroSection } from './components/HeroSection';
 import { LeadCaptureSection } from './components/LeadCaptureSection';
 import { Navbar } from './components/Navbar';
 import { SolutionsSection } from './components/SolutionsSection';
-import { ChannelKey, IndustryKey } from './data/marketForceData';
+import { VenueKey } from './data/marketForceData';
 
 export default function App() {
-  const [selectedIndustry, setSelectedIndustry] = useState<IndustryKey>('all');
-  const [preferredChannel, setPreferredChannel] = useState<ChannelKey>('onsite');
-  const [selectedSolutions, setSelectedSolutions] = useState<string[]>([
-    'channels',
-    'analytics',
+  const [selectedVenues, setSelectedVenues] = useState<VenueKey[]>([
+    'retail',
+    'banks',
   ]);
 
-  const scrollToAssessment = (channelOverride?: ChannelKey) => {
-    if (channelOverride) {
-      setPreferredChannel(channelOverride);
+  const scrollToRegister = (venueToInclude?: VenueKey) => {
+    if (venueToInclude) {
+      setSelectedVenues((prev) =>
+        prev.includes(venueToInclude) ? prev : [...prev, venueToInclude]
+      );
     }
-    const target = document.getElementById('assess');
+    const target = document.getElementById('register');
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
-  const handleToggleSolution = (id: string) => {
-    setSelectedSolutions((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+  const handleToggleVenue = (venue: VenueKey) => {
+    setSelectedVenues((prev) =>
+      prev.includes(venue) ? prev.filter((item) => item !== venue) : [...prev, venue]
     );
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#1C2127]">
-      <Navbar onRequestAssessment={() => scrollToAssessment()} />
+      <Navbar onRegisterClick={() => scrollToRegister()} />
 
       <main className="flex-1">
-        <HeroSection onScheduleCall={(channel) => scrollToAssessment(channel)} />
+        <HeroSection onRegisterClick={(venue) => scrollToRegister(venue)} />
 
-        <BrandStandardsSection
-          selectedIndustry={selectedIndustry}
-          onSelectIndustry={setSelectedIndustry}
-          onStartScope={() => scrollToAssessment()}
+        <BrandStandardsSection onRegisterClick={() => scrollToRegister()} />
+
+        <FinancialImpactSection
+          selectedVenues={selectedVenues}
+          onToggleVenue={handleToggleVenue}
+          onJumpToRegister={() => scrollToRegister()}
         />
 
-        <FinancialImpactSection />
-
-        <SolutionsSection
-          selectedSolutions={selectedSolutions}
-          onToggleSolution={handleToggleSolution}
-          onJumpToForm={() => scrollToAssessment()}
-        />
+        <SolutionsSection onRegisterClick={() => scrollToRegister()} />
 
         <LeadCaptureSection
-          selectedSolutions={selectedSolutions}
-          onToggleSolution={handleToggleSolution}
-          preferredChannel={preferredChannel}
-          onChangePreferredChannel={setPreferredChannel}
+          selectedVenues={selectedVenues}
+          onToggleVenue={handleToggleVenue}
         />
       </main>
 

@@ -1,5 +1,4 @@
 import React from 'react';
-import { PDF_BRIEF_PATH } from '../data/marketForceData';
 import { MarketForceMark } from './BrandMark';
 
 export function Footer() {
@@ -11,10 +10,10 @@ export function Footer() {
             <MarketForceMark className="w-8 h-5 shrink-0" />
             <div>
               <p className="font-display text-base font-bold text-[#1C2127]">
-                Market Force Information®
+                Market Force Information® &amp; BARE Evaluator Network
               </p>
               <p className="text-xs text-[#5A626A]">
-                Protect your brand’s reputation. Delight customers. Make more money.
+                400,000+ certified mystery shoppers across North America.
               </p>
             </div>
           </div>
@@ -23,25 +22,17 @@ export function Footer() {
             aria-label="Footer navigation"
             className="flex flex-wrap items-center gap-6 text-sm font-medium text-[#4A525B]"
           >
-            <a href="#channels" className="hover:text-[#1C2127] transition-colors">
-              Mystery Shopping
+            <a href="#how-it-works" className="hover:text-[#1C2127] transition-colors">
+              How It Works
             </a>
-            <a href="#standards" className="hover:text-[#1C2127] transition-colors">
-              Brand Standards
+            <a href="#checklist" className="hover:text-[#1C2127] transition-colors">
+              What You Check
             </a>
-            <a href="#impact" className="hover:text-[#1C2127] transition-colors">
-              ROI Impact
+            <a href="#benefits" className="hover:text-[#1C2127] transition-colors">
+              BARE Benefits
             </a>
-            <a href="#solutions" className="hover:text-[#1C2127] transition-colors">
-              Solutions
-            </a>
-            <a
-              href={PDF_BRIEF_PATH}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#C85008] hover:underline"
-            >
-              Solution Brief PDF
+            <a href="#register" className="hover:text-[#1C2127] transition-colors">
+              Register Today
             </a>
           </nav>
         </div>
@@ -54,9 +45,21 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-4 font-mono">
             <span>877.329.9621</span>
             <span aria-hidden="true">·</span>
-            <span>more-info@marketforce.com</span>
+            <a
+              href="mailto:info@marketforcenetwork.com"
+              className="hover:text-[#1C2127] transition-colors"
+            >
+              info@marketforcenetwork.com
+            </a>
             <span aria-hidden="true">·</span>
-            <span>www.marketforce.com</span>
+            <a
+              href="https://marketforcenetwork.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#1C2127] transition-colors"
+            >
+              www.marketforcenetwork.com
+            </a>
           </div>
         </div>
       </div>

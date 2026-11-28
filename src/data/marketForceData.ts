@@ -1,338 +1,211 @@
-export type IndustryKey = 'all' | 'retail' | 'restaurant' | 'banking';
+export type VenueKey =
+  | 'retail'
+  | 'banks'
+  | 'gas-stations'
+  | 'post-office';
 
-export type ChannelKey = 'onsite' | 'phone' | 'contact-center' | 'web';
-
-export interface EvaluationChannel {
-  id: ChannelKey;
-  label: string;
-  headline: string;
-  description: string;
-  sampleChecks: string[];
-  turnaround: string;
-}
-
-export interface BrandStandardItem {
-  id: string;
-  title: string;
-  pillar: string;
-  industries: Exclude<IndustryKey, 'all'>[];
-  detail: string;
-}
-
-export interface ProgressionStage {
-  id: string;
+export interface ProcessStep {
   step: string;
   title: string;
-  color: string;
   summary: string;
-  drivers: string[];
-  metricLabel: string;
+  highlight: string;
 }
 
-export interface SolutionItem {
+export interface InspectionCriterion {
   id: string;
   number: string;
   title: string;
-  summary: string;
-  deliverable: string;
+  detail: string;
 }
 
-export const PDF_BRIEF_PATH =
-  '/assets/aistudio/Market-Force-DS-Mystery-Shopping-US1601_0_2d2c5d09.pdf';
+export interface VenueOption {
+  id: VenueKey;
+  label: string;
+  sampleFocus: string;
+  typicalDuration: string;
+}
+
+export interface EvaluatorBenefit {
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+  badgeLabel: string;
+}
 
 export const HERO_KPI_STRIP = [
   {
     value: '400,000+',
-    label: 'Vetted Shoppers',
-    context: 'North America & Europe contractor network',
+    label: 'Network Members',
+    context: 'Certified mystery shoppers across North America',
   },
   {
     value: '100,000+',
     label: 'Monthly Assignments',
-    context: 'Anonymous on-site, phone & digital audits',
+    context: 'Consistent opportunities across leading brands',
   },
   {
-    value: '100%',
-    label: 'Audited Results',
-    context: 'Every assignment verified for data integrity',
+    value: '4 Core Venues',
+    label: 'Key Evaluation Sectors',
+    context: 'Retail stores, banks, gas stations & post offices',
   },
   {
-    value: '5 Industries',
-    label: 'Domain Depth',
-    context: 'Retail, Restaurant, Grocery, Banking & Hospitality',
-  },
-];
-
-export const EVALUATION_CHANNELS: EvaluationChannel[] = [
-  {
-    id: 'onsite',
-    label: 'On-Site Visits',
-    headline: 'Physical location execution & front-line compliance',
-    description:
-      'Qualified evaluators anonymously visit brick-and-mortar locations to audit cleanliness, merchandising, employee engagement, wait times, and upselling behaviors.',
-    sampleChecks: [
-      'Interior, exterior & restroom cleanliness',
-      'Greeting speed & sales force effectiveness',
-      'Product selection, stock & brand compliance',
-    ],
-    turnaround: '24–48 hr audited report',
-  },
-  {
-    id: 'phone',
-    label: 'Phone Ordering',
-    headline: 'Order accuracy, tone & cross-sell consistency',
-    description:
-      'Structured call evaluations measure hold times, menu/product knowledge, suggestive selling, and accurate order capture across every franchise and corporate store.',
-    sampleChecks: [
-      'Ring-to-answer speed & hold etiquette',
-      'Menu/promotion articulation & upsell prompt',
-      'Order confirmation & pickup readiness quote',
-    ],
-    turnaround: 'Same-day scoring & audio logs',
-  },
-  {
-    id: 'contact-center',
-    label: 'Contact Center',
-    headline: 'Support resolution & brand voice alignment',
-    description:
-      'Independent evaluators test complex service inquiries, billing questions, and escalation paths to verify adherence to customer-care SLAs and compliance scripts.',
-    sampleChecks: [
-      'First-contact resolution accuracy',
-      'Empathy, product fluency & compliance disclosure',
-      'Invitation to return & satisfaction follow-up',
-    ],
-    turnaround: 'Real-time dashboard sync',
-  },
-  {
-    id: 'web',
-    label: 'Web Experience',
-    headline: 'Digital checkout, BOPIS & omnichannel handoff',
-    description:
-      'End-to-end digital journeys evaluate site usability, promotion parity, cart friction, and buy-online-pickup-in-store execution from click to counter.',
-    sampleChecks: [
-      'Navigation clarity & promotion consistency',
-      'Checkout friction & confirmation timing',
-      'In-store pickup handoff & packaging quality',
-    ],
-    turnaround: 'Cross-channel benchmark index',
+    value: '100% Flexible',
+    label: 'Your Schedule',
+    context: 'Full control over dates, deadlines & workload',
   },
 ];
 
-export const INDUSTRY_FILTERS: { id: IndustryKey; label: string }[] = [
-  { id: 'all', label: 'All 13 Standards' },
-  { id: 'retail', label: 'Retail & Grocery' },
-  { id: 'restaurant', label: 'Restaurant & Hospitality' },
-  { id: 'banking', label: 'Banking & Financial' },
-];
-
-export const BRAND_STANDARDS: BrandStandardItem[] = [
+export const HOW_IT_WORKS_STEPS: ProcessStep[] = [
   {
-    id: 'branding-compliance',
-    title: 'On-site branding and operational compliance',
-    pillar: '01. Operational Compliance',
-    industries: ['retail', 'restaurant', 'banking'],
-    detail: 'Verify signage, seasonal promotional displays, and corporate SOP execution across corporate and franchise locations.',
-  },
-  {
-    id: 'team-engagement',
-    title: 'Team member appearance, friendliness and engagement',
-    pillar: '02. Front-Line Execution',
-    industries: ['retail', 'restaurant', 'banking'],
-    detail: 'Assess uniform standards, eye contact, warm greetings, and proactive attentiveness during peak and off-peak shifts.',
-  },
-  {
-    id: 'sales-effectiveness',
-    title: 'Sales force effectiveness',
-    pillar: '03. Revenue & Conversion',
-    industries: ['retail', 'banking'],
-    detail: 'Measure needs discovery, product recommendation accuracy, objection handling, and closing confidence.',
-  },
-  {
-    id: 'training-impact',
-    title: 'Impact of team training',
-    pillar: '02. Front-Line Execution',
-    industries: ['retail', 'restaurant', 'banking'],
-    detail: 'Track whether classroom and LMS training modules translate into consistent customer-facing behaviors on the floor.',
-  },
-  {
-    id: 'wait-service-time',
-    title: 'Wait and service time',
-    pillar: '01. Operational Compliance',
-    industries: ['retail', 'restaurant', 'banking'],
-    detail: 'Time-stamped measurements from queue entry and greeting to transaction completion or order delivery.',
-  },
-  {
-    id: 'product-quality',
-    title: 'Overall quality of product or service',
-    pillar: '04. Guest Experience',
-    industries: ['retail', 'restaurant', 'banking'],
-    detail: 'Evaluate presentation, temperature, accuracy, and perceived value against your brand promise benchmark.',
-  },
-  {
-    id: 'location-cleanliness',
-    title: 'Cleanliness and general appearance of location — interior and exterior',
-    pillar: '01. Operational Compliance',
-    industries: ['retail', 'restaurant', 'banking'],
-    detail: 'Inspect parking lots, entryways, lobbies, dining areas, teller stations, and point-of-sale counters.',
-  },
-  {
-    id: 'product-availability',
-    title: 'Product/service selection and availability',
-    pillar: '03. Revenue & Conversion',
-    industries: ['retail', 'restaurant'],
-    detail: 'Identify out-of-stock SKUs, missing promotional items, and assortment gaps impacting basket size.',
-  },
-  {
-    id: 'restroom-condition',
-    title: 'Cleanliness, functionality and stock condition of restrooms',
-    pillar: '01. Operational Compliance',
-    industries: ['retail', 'restaurant'],
-    detail: 'Verify soap, paper stock, fixture maintenance, and sanitation logs—a leading driver of repeat guest trust.',
-  },
-  {
-    id: 'upselling',
-    title: 'Upselling of additional products and services',
-    pillar: '03. Revenue & Conversion',
-    industries: ['retail', 'restaurant', 'banking'],
-    detail: 'Measure consistent suggestive selling, add-on offers, loyalty enrollment, and cross-product referrals.',
-  },
-  {
-    id: 'thank-you',
-    title: 'Customer thank you and invitation to return',
-    pillar: '04. Guest Experience',
-    industries: ['retail', 'restaurant', 'banking'],
-    detail: 'Confirm warm transaction closing, receipt handoff, and genuine invitation for a future visit.',
-  },
-  {
-    id: 'overall-experience',
-    title: 'Overall on-site customer experience',
-    pillar: '04. Guest Experience',
-    industries: ['retail', 'restaurant', 'banking'],
-    detail: 'Composite score synthesizing friction points, speed, environment, and staff attentiveness into one store KPI.',
-  },
-  {
-    id: 'emotive-perceptions',
-    title: 'Emotive and experiential perceptions of the customer',
-    pillar: '04. Guest Experience',
-    industries: ['retail', 'restaurant', 'banking'],
-    detail: 'Capture qualitative sentiment—whether the customer felt valued, confident, and eager to recommend your brand.',
-  },
-];
-
-export const PROGRESSION_STAGES: ProgressionStage[] = [
-  {
-    id: 'traffic',
     step: '01',
-    title: 'Traffic',
-    color: '#668E39',
-    summary: 'Consistent exterior standards and local reputation attract first-time and repeat visits.',
-    drivers: [
-      'Ensure every corporate and franchise location upholds visible brand standards',
-      'Audit exterior signage, curb appeal, and promotional readiness before peak campaigns',
-    ],
-    metricLabel: 'Location Readiness Baseline',
+    title: 'Recruit & Certify',
+    summary:
+      "First, we recruit Market Force mystery shoppers from our network of 400,000 members across North America. These mystery shoppers are certified and trained to observe and report on various aspects of the client's business, such as customer service, product quality, and employee behavior.",
+    highlight: 'Certified & trained evaluators',
   },
   {
-    id: 'operational-excellence',
     step: '02',
-    title: 'Operational Excellence',
-    color: '#00768E',
-    summary: 'Unbiased, 100% audited field data pinpoints exactly where front-line coaching is needed.',
-    drivers: [
-      'Use mystery shopping feedback to coach managers and teams on specific behaviors',
-      'Compare corporate vs. franchise adherence across all four service channels',
-    ],
-    metricLabel: '100% Audited Field Scoring',
+    title: 'Visit Undercover',
+    summary:
+      "Once the assignment is assigned to the mystery shopper, they visit the client's establishment undercover, posing as a regular customer. During their visit, they carefully observe and take note of their experience, paying attention to every detail.",
+    highlight: 'Authentic customer perspective',
   },
   {
-    id: 'return-and-refer',
     step: '03',
-    title: 'Return & Refer',
-    color: '#E86A17',
-    summary: 'Delighted guests return more frequently and actively refer peers to your locations.',
-    drivers: [
-      'Eliminate wait-time bottlenecks and stockouts that erode customer trust',
-      'Reinforce greeting, thank-you, and invitation-to-return habits across shifts',
-    ],
-    metricLabel: 'Guest Loyalty & Retention Lift',
+    title: 'Submit Detailed Report',
+    summary:
+      'Afterward, the mystery shopper submits a detailed report, providing feedback and insights about their visit. This report is then reviewed, analyzed, and compiled into a comprehensive evaluation that is shared with the client.',
+    highlight: 'Reviewed & analyzed insights',
   },
   {
-    id: 'financial-results',
     step: '04',
-    title: 'Financial Results',
-    color: '#33373A',
-    summary: 'Connect operational compliance directly to revenue growth via predictive modeling.',
-    drivers: [
-      'Predict financial outcomes from same-store comparable sales to net acquisitions',
-      'Combine mystery shopping data with financial metrics and third-party vendor feeds',
-    ],
-    metricLabel: 'Same-Store Sales & Adoption',
+    title: 'Enhance Customer Experience',
+    summary:
+      'Finally, the client can use this valuable information to identify areas of improvement and enhance their overall customer experience. Mystery shopping is a fascinating process that helps businesses gain valuable insights into their operations and provides them with a unique opportunity to enhance their services.',
+    highlight: 'Measurable service improvements',
   },
 ];
 
-export const PROOF_OUTCOMES = [
+export const INSPECTION_CRITERIA: InspectionCriterion[] = [
   {
-    metric: '+18.4%',
-    timeframe: 'Same-Store Upsell Conversion in 90 Days',
-    context: 'Multi-unit QSR & Casual Dining network (320+ locations)',
-    description:
-      'Targeted front-line coaching on suggestive selling and wait-time pacing lifted average check size across underperforming franchise regions.',
-  },
-  {
-    metric: '94.2%',
-    timeframe: 'Brand Compliance Within 2 Quarters',
-    context: 'National Specialty Retail & Grocery footprint (450+ stores)',
-    description:
-      'Bi-weekly on-site audits and restroom/merchandising checks closed compliance variance between top-decile and bottom-quartile locations.',
-  },
-  {
-    metric: '3.1x',
-    timeframe: 'Faster Manager Coaching Cycle Time',
-    context: 'Regional Retail Banking branch network (180+ branches)',
-    description:
-      'Same-week audited scorecards paired mystery shop observations with branch product-adoption targets for immediate teller and advisor coaching.',
-  },
-];
-
-export const SOLUTIONS_LIST: SolutionItem[] = [
-  {
-    id: 'advisory',
+    id: 'greeting-time',
     number: '01',
-    title: 'Strategic Advisory Services',
-    summary:
-      'Questionnaire architecture, compliance weighting, and executive program design tailored to your industry benchmarks.',
-    deliverable: 'Custom Brand Standards Blueprint',
+    title: 'How long it takes before the secret shopper is greeted',
+    detail:
+      'Record exact arrival and greeting timestamps to evaluate front-line attentiveness and queue responsiveness.',
   },
   {
-    id: 'technology',
+    id: 'treatment',
     number: '02',
-    title: 'Technology',
-    summary:
-      'Real-time online reporting portals, location-level scorecards, and automated exception alerts for regional directors.',
-    deliverable: 'Online Reporting & Alert Platform',
+    title: 'How the secret shopper was treated during their visit at the location',
+    detail:
+      'Assess employee courtesy, warmth, product knowledge, and helpfulness throughout the interaction.',
   },
   {
-    id: 'channels',
+    id: 'cleanliness',
     number: '03',
-    title: 'Measurement Channels',
-    summary:
-      'Coordinated evaluation across on-site visits, phone ordering, contact centers, and digital/web storefronts.',
-    deliverable: 'Omnichannel Shopper Deployment',
+    title: 'Cleanliness of location and employees',
+    detail:
+      'Observe interior and exterior facility upkeep, dining or counter areas, restrooms, and staff presentation.',
   },
   {
-    id: 'analytics',
+    id: 'meal-quality',
     number: '04',
-    title: 'Analytics & Insights',
-    summary:
-      'Predictive analytics and financial modeling combining mystery shopping visits with financial metrics and third-party vendor data.',
-    deliverable: 'Same-Store Financial Correlation Model',
+    title: 'Quality and taste of meal served',
+    detail:
+      'Evaluate food temperature, presentation, order accuracy, and overall taste against brand standards.',
   },
   {
-    id: 'research',
+    id: 'selection-prices',
     number: '05',
-    title: 'Market Research',
-    summary:
-      'Competitive benchmarking and emotive customer perception studies to understand why guests choose and refer your brand.',
-    deliverable: 'Competitive & Emotive Benchmark Study',
+    title: 'Selection of products/food and prices',
+    detail:
+      'Verify stock availability, promotional displays, menu clarity, and accurate price signage.',
+  },
+  {
+    id: 'speed-efficiency',
+    number: '06',
+    title: 'Speed and efficiency of service',
+    detail:
+      'Track checkout pace, order fulfillment time, and how smoothly staff handle busy service windows.',
+  },
+];
+
+export const VENUE_OPTIONS: VenueOption[] = [
+  {
+    id: 'retail',
+    label: 'Retail Stores',
+    sampleFocus: 'Greeting speed, fitting rooms, stock availability & checkout efficiency',
+    typicalDuration: '20–35 min visit',
+  },
+  {
+    id: 'banks',
+    label: 'Banks',
+    sampleFocus: 'Teller courtesy, wait times, financial product discovery & branch appearance',
+    typicalDuration: '15–25 min visit',
+  },
+  {
+    id: 'gas-stations',
+    label: 'Gas Stations',
+    sampleFocus: 'Forecourt cleanliness, pump functionality, store stock & cashier greeting',
+    typicalDuration: '15–20 min visit',
+  },
+  {
+    id: 'post-office',
+    label: 'Post Office',
+    sampleFocus: 'Counter queue times, parcel service clarity, staff helpfulness & lobby upkeep',
+    typicalDuration: '15–25 min visit',
+  },
+];
+
+export const BARE_BENEFITS: EvaluatorBenefit[] = [
+  {
+    id: 'extra-income',
+    number: '01',
+    title: 'Extra Income',
+    description:
+      'Earn with our transparent evaluation system that helps you improve your work and ensures fair, democratic scheduling.',
+    badgeLabel: 'Transparent scheduling',
+  },
+  {
+    id: 'fun-work',
+    number: '02',
+    title: 'Fun Work',
+    description:
+      'Learning more about interesting products and brands is fun, and helping companies make a difference is truly rewarding.',
+    badgeLabel: 'Product & brand discovery',
+  },
+  {
+    id: 'feel-valued',
+    number: '03',
+    title: 'Feel Valued',
+    description:
+      'With competition increasing daily, you’ll be a valuable asset to companies looking to improve customer experience.',
+    badgeLabel: 'Direct business impact',
+  },
+  {
+    id: 'fair-pay',
+    number: '04',
+    title: 'Fair Pay',
+    description:
+      'BARE ensures reasonable compensation and maintains secure and accurate financial control systems.',
+    badgeLabel: 'Secure financial controls',
+  },
+  {
+    id: 'flexible-hours',
+    number: '05',
+    title: 'Flexible Hours',
+    description:
+      'Enjoy full control over dates, deadlines, payments and workload.',
+    badgeLabel: 'Full schedule autonomy',
+  },
+  {
+    id: 'professional-reputation',
+    number: '06',
+    title: 'Professional Reputation',
+    description:
+      'BARE has a solid industry reputation and is known for its credibility, stability, and variety of opportunities.',
+    badgeLabel: 'Credibility & stability',
   },
 ];

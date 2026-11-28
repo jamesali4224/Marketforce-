@@ -3,10 +3,10 @@ import { Menu, X } from 'lucide-react';
 import { MarketForceMark } from './BrandMark';
 
 interface NavbarProps {
-  onRequestAssessment: () => void;
+  onRegisterClick: () => void;
 }
 
-export function Navbar({ onRequestAssessment }: NavbarProps) {
+export function Navbar({ onRegisterClick }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleNavClick = () => {
@@ -33,28 +33,28 @@ export function Navbar({ onRequestAssessment }: NavbarProps) {
           className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4A525B]"
         >
           <a
-            href="#channels"
+            href="#how-it-works"
             className="hover:text-[#1C2127] hover:underline underline-offset-4 decoration-[#C85008] transition-colors whitespace-nowrap shrink-0"
           >
-            Mystery Shopping
+            How It Works
           </a>
           <a
-            href="#standards"
+            href="#checklist"
             className="hover:text-[#1C2127] hover:underline underline-offset-4 decoration-[#C85008] transition-colors whitespace-nowrap shrink-0"
           >
-            Standards
+            What You Check
           </a>
           <a
-            href="#impact"
+            href="#benefits"
             className="hover:text-[#1C2127] hover:underline underline-offset-4 decoration-[#C85008] transition-colors whitespace-nowrap shrink-0"
           >
-            ROI Impact
+            BARE Benefits
           </a>
           <a
-            href="#solutions"
+            href="#register"
             className="hover:text-[#1C2127] hover:underline underline-offset-4 decoration-[#C85008] transition-colors whitespace-nowrap shrink-0"
           >
-            Solutions
+            Opportunities
           </a>
         </nav>
 
@@ -62,10 +62,10 @@ export function Navbar({ onRequestAssessment }: NavbarProps) {
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
-            onClick={onRequestAssessment}
+            onClick={onRegisterClick}
             className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-[#C85008] rounded-md hover:bg-[#AE4406] active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C2127]"
           >
-            Request Assessment
+            Register Today
           </button>
 
           <button
@@ -85,43 +85,43 @@ export function Navbar({ onRequestAssessment }: NavbarProps) {
         <div className="md:hidden border-t border-[#E4E2DA] bg-[#FAF9F6] px-6 py-4 space-y-3">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
             <a
-              href="#channels"
+              href="#how-it-works"
               onClick={handleNavClick}
               className="py-2 text-base font-medium text-[#1C2127] hover:text-[#C85008]"
             >
-              Mystery Shopping
+              How It Works
             </a>
             <a
-              href="#standards"
+              href="#checklist"
               onClick={handleNavClick}
               className="py-2 text-base font-medium text-[#1C2127] hover:text-[#C85008]"
             >
-              Standards
+              What You Check
             </a>
             <a
-              href="#impact"
+              href="#benefits"
               onClick={handleNavClick}
               className="py-2 text-base font-medium text-[#1C2127] hover:text-[#C85008]"
             >
-              ROI Impact
+              BARE Benefits
             </a>
             <a
-              href="#solutions"
+              href="#register"
               onClick={handleNavClick}
               className="py-2 text-base font-medium text-[#1C2127] hover:text-[#C85008]"
             >
-              Solutions
+              Opportunities
             </a>
           </nav>
           <button
             type="button"
             onClick={() => {
               setMobileOpen(false);
-              onRequestAssessment();
+              onRegisterClick();
             }}
             className="w-full py-3 px-5 text-sm font-semibold text-white bg-[#C85008] rounded-md hover:bg-[#AE4406] transition-colors cursor-pointer"
           >
-            Request Assessment
+            Register Today
           </button>
         </div>
       )}

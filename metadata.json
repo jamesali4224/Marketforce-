@@ -2,5 +2,7 @@
   "name": "Market Force Information — Mystery Shopping & Brand Compliance",
   "description": "Measure how every location delivers on your brand promise with Market Force Information mystery shopping, predictive analytics, and multi-channel customer experience audits.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
