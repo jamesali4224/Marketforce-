@@ -11,7 +11,6 @@ import firebaseConfig from '../../firebase-applet-config.json';
 export const SCOPES = [
   'https://www.googleapis.com/auth/forms.body',
   'https://www.googleapis.com/auth/forms.responses.readonly',
-  'https://www.googleapis.com/auth/spreadsheets',
 ] as const;
 
 const app = initializeApp(firebaseConfig);
@@ -71,24 +70,13 @@ export interface CreatedGoogleForm {
   editUrl: string;
 }
 
-export interface CreatedGoogleSheet {
-  spreadsheetId: string;
-  spreadsheetUrl: string;
-  sheetTitle: string;
-}
-
-export interface SheetLeadRow {
-  timestamp: string;
-  referenceId: string;
+export interface FormApplicantResponse {
+  responseId: string;
+  submittedAt: string;
   fullName: string;
   email: string;
-  phone: string;
   location: string;
-  availability: string;
   venues: string;
-  weeklyTarget: string;
-  notes: string;
-  source: string;
 }
 
 async function parseGoogleError(res: Response): Promise<string> {
@@ -98,6 +86,47 @@ async function parseGoogleError(res: Response): Promise<string> {
   } catch {
     return `Google API request failed (${res.status})`;
   }
+}
+
+export function getGoogleFormEmbedUrl(responderUri: string): string {
+  try {
+    const url = new URL(responderUri);
+    url.searchParams.set('embedded', 'true');
+    return url.toString();
+  } catch {
+    return responderUri.includes('?')
+      ? `${responderUri}&embedded=true`
+      : `${responderUri}?embedded=true`;
+  }
+}
+
+export function buildFormFromUrl(rawUrl: string): CreatedGoogleForm {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) {
+    throw new Error('Enter a valid Google Form link.');
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error('Enter a complete URL starting with https://');
+  }
+  const isGoogleFormHost =
+    parsed.hostname === 'docs.google.com' || parsed.hostname === 'forms.gle';
+  if (!isGoogleFormHost) {
+    throw new Error('Please enter a docs.google.com/forms or forms.gle link.');
+  }
+  const idMatch = parsed.pathname.match(/\/forms\/d\/(?:e\/)?([a-zA-Z0-9_-]+)/);
+  const formId = idMatch?.[1] || 'external-form';
+  parsed.searchParams.delete('embedded');
+  const responderUri = parsed.toString();
+
+  return {
+    formId,
+    title: 'Marketforce Mystery Shopper Application',
+    responderUri,
+    editUrl: responderUri,
+  };
 }
 
 export async function createEvaluatorGoogleForm(
@@ -111,8 +140,8 @@ export async function createEvaluatorGoogleForm(
     },
     body: JSON.stringify({
       info: {
-        title: 'Market Force & BARE Evaluator Registration',
-        documentTitle: 'Market Force & BARE Evaluator Registration',
+        title: 'Marketforce Mystery Shopper Application',
+        documentTitle: 'Marketforce Mystery Shopper Application',
       },
     }),
   });
@@ -139,7 +168,7 @@ export async function createEvaluatorGoogleForm(
             updateFormInfo: {
               info: {
                 description:
-                  'Register your interest to join our network of 400,000+ certified Market Force & BARE mystery shoppers across North America. Enjoy extra income, fair pay, and flexible hours.',
+                  'Apply to join our network of 400,000+ certified Marketforce mystery shoppers across North America. Complete your application below to evaluate Retail Stores, Banks, Gas Stations, and Post Offices with flexible hours and fair pay.',
               },
               updateMask: 'description',
             },
@@ -283,183 +312,25 @@ export async function createEvaluatorGoogleForm(
 
   return {
     formId,
-    title: created.info?.title || 'Market Force & BARE Evaluator Registration',
+    title: created.info?.title || 'Marketforce Mystery Shopper Application',
     responderUri: created.responderUri,
     editUrl: `https://docs.google.com/forms/d/${safeFormId}/edit`,
   };
 }
 
-export async function createEvaluatorGoogleSheet(
-  accessToken: string
-): Promise<CreatedGoogleSheet> {
-  const res = await fetch('https://sheets.googleapis.com/v4/spreadsheets', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      properties: {
-        title: 'Market Force & BARE Evaluator Leads',
-      },
-      sheets: [
-        {
-          properties: {
-            title: 'Evaluator Submissions',
-          },
-        },
-      ],
-    }),
-  });
-
-  if (!res.ok) {
-    throw new Error(await parseGoogleError(res));
-  }
-
-  const data = await res.json();
-  const spreadsheetId: string = data.spreadsheetId;
-  const spreadsheetUrl: string = data.spreadsheetUrl;
-  const sheetTitle: string =
-    data.sheets?.[0]?.properties?.title || 'Evaluator Submissions';
-
-  const safeId = encodeURIComponent(spreadsheetId.trim());
-  const safeRange = encodeURIComponent(`'${sheetTitle}'!A1:K1`);
-
-  const headerRes = await fetch(
-    `https://sheets.googleapis.com/v4/spreadsheets/${safeId}/values/${safeRange}?valueInputOption=USER_ENTERED`,
-    {
-      method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        values: [
-          [
-            'Submitted At',
-            'Reference ID',
-            'Full Name',
-            'Email Address',
-            'Phone Number',
-            'City & State/Province',
-            'Availability',
-            'Venues',
-            'Weekly Target',
-            'Experience Notes',
-            'Source',
-          ],
-        ],
-      }),
-    }
-  );
-
-  if (!headerRes.ok) {
-    throw new Error(await parseGoogleError(headerRes));
-  }
-
-  return {
-    spreadsheetId,
-    spreadsheetUrl,
-    sheetTitle,
-  };
-}
-
-export async function appendSubmissionToGoogleSheet(
+export async function fetchGoogleFormResponses(
   accessToken: string,
-  spreadsheetId: string,
-  sheetTitle: string,
-  row: SheetLeadRow
-): Promise<void> {
-  const safeId = encodeURIComponent(spreadsheetId.trim());
-  const safeRange = encodeURIComponent(`'${sheetTitle}'!A:K`);
-
-  const res = await fetch(
-    `https://sheets.googleapis.com/v4/spreadsheets/${safeId}/values/${safeRange}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        values: [
-          [
-            row.timestamp,
-            row.referenceId,
-            row.fullName,
-            row.email,
-            row.phone,
-            row.location,
-            row.availability,
-            row.venues,
-            row.weeklyTarget,
-            row.notes,
-            row.source,
-          ],
-        ],
-      }),
-    }
-  );
-
-  if (!res.ok) {
-    throw new Error(await parseGoogleError(res));
-  }
-}
-
-export async function readSheetRows(
-  accessToken: string,
-  spreadsheetId: string,
-  sheetTitle: string
-): Promise<SheetLeadRow[]> {
-  const safeId = encodeURIComponent(spreadsheetId.trim());
-  const safeRange = encodeURIComponent(`'${sheetTitle}'!A2:K100`);
-
-  const res = await fetch(
-    `https://sheets.googleapis.com/v4/spreadsheets/${safeId}/values/${safeRange}`,
-    {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    }
-  );
-
-  if (!res.ok) {
-    throw new Error(await parseGoogleError(res));
-  }
-
-  const data = await res.json();
-  const rows: string[][] = data.values || [];
-  return rows.map((r) => ({
-    timestamp: r[0] || '',
-    referenceId: r[1] || '',
-    fullName: r[2] || '',
-    email: r[3] || '',
-    phone: r[4] || '',
-    location: r[5] || '',
-    availability: r[6] || '',
-    venues: r[7] || '',
-    weeklyTarget: r[8] || '',
-    notes: r[9] || '',
-    source: r[10] || 'Google Sheet',
-  }));
-}
-
-export async function syncGoogleFormResponsesToSheet(
-  accessToken: string,
-  formId: string,
-  spreadsheetId: string,
-  sheetTitle: string
-): Promise<{ syncedCount: number; totalResponses: number }> {
+  formId: string
+): Promise<FormApplicantResponse[]> {
   const safeFormId = encodeURIComponent(formId.trim());
 
-  const [formRes, responsesRes, existingRows] = await Promise.all([
+  const [formRes, responsesRes] = await Promise.all([
     fetch(`https://forms.googleapis.com/v1/forms/${safeFormId}`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     }),
     fetch(`https://forms.googleapis.com/v1/forms/${safeFormId}/responses`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     }),
-    readSheetRows(accessToken, spreadsheetId, sheetTitle),
   ]);
 
   if (!formRes.ok) {
@@ -480,14 +351,8 @@ export async function syncGoogleFormResponsesToSheet(
     }
   }
 
-  const existingIds = new Set(existingRows.map((row) => row.referenceId));
   const responses: any[] = responsesJson.responses || [];
-  const newRows: string[][] = [];
-
-  for (const resp of responses) {
-    const respId: string = resp.responseId;
-    if (!respId || existingIds.has(respId)) continue;
-
+  return responses.map((resp) => {
     const answersByTitle = new Map<string, string>();
     const answers = resp.answers || {};
     for (const [qId, ansObj] of Object.entries<any>(answers)) {
@@ -497,79 +362,13 @@ export async function syncGoogleFormResponsesToSheet(
       answersByTitle.set(title, textList.join(', '));
     }
 
-    newRows.push([
-      resp.lastSubmittedTime || new Date().toISOString(),
-      respId,
-      answersByTitle.get('Full Name') || '',
-      answersByTitle.get('Email Address') || '',
-      answersByTitle.get('Phone Number') || '',
-      answersByTitle.get('City & State / Province') || '',
-      answersByTitle.get('Preferred Schedule Availability') || '',
-      answersByTitle.get('Venues You Are Interested In Evaluating') || '',
-      answersByTitle.get('Desired Assignments per Week') || '',
-      answersByTitle.get('Prior Customer Service or Evaluation Experience') || '',
-      'Google Form',
-    ]);
-  }
-
-  if (newRows.length > 0) {
-    const safeId = encodeURIComponent(spreadsheetId.trim());
-    const safeRange = encodeURIComponent(`'${sheetTitle}'!A:K`);
-    const appendRes = await fetch(
-      `https://sheets.googleapis.com/v4/spreadsheets/${safeId}/values/${safeRange}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ values: newRows }),
-      }
-    );
-    if (!appendRes.ok) {
-      throw new Error(await parseGoogleError(appendRes));
-    }
-  }
-
-  return {
-    syncedCount: newRows.length,
-    totalResponses: responses.length,
-  };
-}
-
-export async function connectExistingGoogleSheet(
-  accessToken: string,
-  rawIdOrUrl: string
-): Promise<CreatedGoogleSheet> {
-  const match = rawIdOrUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-  const spreadsheetId = (match ? match[1] : rawIdOrUrl).trim();
-  if (!spreadsheetId) {
-    throw new Error('Enter a valid Google Sheet URL or ID.');
-  }
-
-  const safeId = encodeURIComponent(spreadsheetId);
-  const metaRes = await fetch(
-    `https://sheets.googleapis.com/v4/spreadsheets/${safeId}?fields=spreadsheetId,spreadsheetUrl,sheets.properties.title`,
-    {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    }
-  );
-
-  if (!metaRes.ok) {
-    throw new Error(await parseGoogleError(metaRes));
-  }
-
-  const data = await metaRes.json();
-  const sheetTitle = data.sheets?.[0]?.properties?.title;
-  if (!sheetTitle) {
-    throw new Error('Could not locate a tab in that Google Sheet.');
-  }
-
-  return {
-    spreadsheetId: data.spreadsheetId,
-    spreadsheetUrl: data.spreadsheetUrl,
-    sheetTitle,
-  };
+    return {
+      responseId: resp.responseId || '',
+      submittedAt: resp.lastSubmittedTime || '',
+      fullName: answersByTitle.get('Full Name') || 'Applicant',
+      email: answersByTitle.get('Email Address') || '',
+      location: answersByTitle.get('City & State / Province') || '',
+      venues: answersByTitle.get('Venues You Are Interested In Evaluating') || '',
+    };
+  });
 }

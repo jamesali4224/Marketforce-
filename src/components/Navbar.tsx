@@ -23,7 +23,7 @@ export function Navbar({ onRegisterClick }: NavbarProps) {
         >
           <MarketForceMark className="w-8 h-5 shrink-0" />
           <span className="font-display text-lg font-bold tracking-tight">
-            Market Force Information
+            Marketforce
           </span>
         </a>
 
@@ -48,7 +48,7 @@ export function Navbar({ onRegisterClick }: NavbarProps) {
             href="#benefits"
             className="hover:text-[#1C2127] hover:underline underline-offset-4 decoration-[#C85008] transition-colors whitespace-nowrap shrink-0"
           >
-            BARE Benefits
+            Evaluator Benefits
           </a>
           <a
             href="#register"
@@ -103,7 +103,7 @@ export function Navbar({ onRegisterClick }: NavbarProps) {
               onClick={handleNavClick}
               className="py-2 text-base font-medium text-[#1C2127] hover:text-[#C85008]"
             >
-              BARE Benefits
+              Evaluator Benefits
             </a>
             <a
               href="#register"

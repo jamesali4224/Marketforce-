@@ -61,7 +61,7 @@ export const HOW_IT_WORKS_STEPS: ProcessStep[] = [
     step: '01',
     title: 'Recruit & Certify',
     summary:
-      "First, we recruit Market Force mystery shoppers from our network of 400,000 members across North America. These mystery shoppers are certified and trained to observe and report on various aspects of the client's business, such as customer service, product quality, and employee behavior.",
+      "First, we recruit Marketforce mystery shoppers from our network of 400,000 members across North America. These mystery shoppers are certified and trained to observe and report on various aspects of the client's business, such as customer service, product quality, and employee behavior.",
     highlight: 'Certified & trained evaluators',
   },
   {
@@ -159,7 +159,7 @@ export const VENUE_OPTIONS: VenueOption[] = [
   },
 ];
 
-export const BARE_BENEFITS: EvaluatorBenefit[] = [
+export const EVALUATOR_BENEFITS: EvaluatorBenefit[] = [
   {
     id: 'extra-income',
     number: '01',
@@ -189,7 +189,7 @@ export const BARE_BENEFITS: EvaluatorBenefit[] = [
     number: '04',
     title: 'Fair Pay',
     description:
-      'BARE ensures reasonable compensation and maintains secure and accurate financial control systems.',
+      'Marketforce ensures reasonable compensation and maintains secure and accurate financial control systems.',
     badgeLabel: 'Secure financial controls',
   },
   {
@@ -205,7 +205,7 @@ export const BARE_BENEFITS: EvaluatorBenefit[] = [
     number: '06',
     title: 'Professional Reputation',
     description:
-      'BARE has a solid industry reputation and is known for its credibility, stability, and variety of opportunities.',
+      'Marketforce has a solid industry reputation and is known for its credibility, stability, and variety of opportunities.',
     badgeLabel: 'Credibility & stability',
   },
 ];

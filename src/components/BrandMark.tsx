@@ -75,7 +75,7 @@ export function NorthAmericaEuropeMap({
         xmlns="http://www.w3.org/2000/svg"
         className="w-full h-auto select-none"
         role="img"
-        aria-label="Market Force Mystery Shopper coverage map across North America and Europe"
+        aria-label="Marketforce Mystery Shopper coverage map across North America and Europe"
       >
         {/* Subtle latitude/longitude grid lines */}
         <line x1="20" y1="60" x2="520" y2="60" stroke="#E4E2DA" strokeWidth="1" strokeDasharray="3 3" />

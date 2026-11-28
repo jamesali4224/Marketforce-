@@ -65,7 +65,7 @@ export function BrandStandardsSection({ onRegisterClick }: BrandStandardsSection
 
               <div className="mt-6 pt-4 border-t border-[#E4E2DA] flex items-center gap-2 text-xs font-semibold text-[#1C2127]">
                 <CheckCircle2 className="w-4 h-4 text-[#00768E] shrink-0" aria-hidden="true" />
-                <span>Verified Market Force workflow</span>
+                <span>Verified Marketforce workflow</span>
               </div>
             </article>
           ))}

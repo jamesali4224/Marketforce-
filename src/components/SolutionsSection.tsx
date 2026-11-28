@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { BARE_BENEFITS } from '../data/marketForceData';
+import { EVALUATOR_BENEFITS } from '../data/marketForceData';
 
 interface SolutionsSectionProps {
   onRegisterClick: () => void;
@@ -16,7 +16,7 @@ export function SolutionsSection({ onRegisterClick }: SolutionsSectionProps) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl">
             <p className="text-sm font-medium text-[#C85008] mb-2">
-              03. Benefits of Being a BARE Evaluator
+              03. Benefits of Being a Marketforce Evaluator
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1C2127] text-balance">
               Fair compensation, full schedule autonomy, and rewarding work.
@@ -37,9 +37,9 @@ export function SolutionsSection({ onRegisterClick }: SolutionsSectionProps) {
           </button>
         </div>
 
-        {/* 6 BARE Evaluator Benefits Grid */}
+        {/* 6 Marketforce Evaluator Benefits Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {BARE_BENEFITS.map((benefit) => (
+          {EVALUATOR_BENEFITS.map((benefit) => (
             <article
               key={benefit.id}
               className="bg-[#FAF9F6] border border-[#E4E2DA] rounded-xl p-6 sm:p-7 flex flex-col justify-between"

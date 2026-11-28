@@ -5,14 +5,13 @@ import {
   Check,
   Copy,
   ExternalLink,
-  FileSpreadsheet,
+  FileText,
   LogOut,
   RefreshCw,
 } from 'lucide-react';
 import {
   CreatedGoogleForm,
-  CreatedGoogleSheet,
-  SheetLeadRow,
+  FormApplicantResponse,
 } from '../lib/googleWorkspace';
 import { GoogleSignInButton } from './GoogleSignInButton';
 
@@ -23,15 +22,13 @@ interface GoogleFormSheetPanelProps {
   onLogin: () => void;
   onLogout: () => void;
   createdForm: CreatedGoogleForm | null;
-  createdSheet: CreatedGoogleSheet | null;
-  sheetRows: SheetLeadRow[];
+  formResponses: FormApplicantResponse[];
   isBusy: boolean;
   workspaceError: string | null;
   workspaceStatus: string | null;
-  onRequestCreateFormAndSheet: () => void;
-  onRequestConnectExistingSheet: (sheetUrlOrId: string) => void;
-  onRequestSyncResponses: () => void;
-  onRefreshSheetRows: () => void;
+  onRequestCreateForm: () => void;
+  onRefreshResponses: () => void;
+  onClearSavedForm: () => void;
 }
 
 export function GoogleFormSheetPanel({
@@ -41,17 +38,14 @@ export function GoogleFormSheetPanel({
   onLogin,
   onLogout,
   createdForm,
-  createdSheet,
-  sheetRows,
+  formResponses,
   isBusy,
   workspaceError,
   workspaceStatus,
-  onRequestCreateFormAndSheet,
-  onRequestConnectExistingSheet,
-  onRequestSyncResponses,
-  onRefreshSheetRows,
+  onRequestCreateForm,
+  onRefreshResponses,
+  onClearSavedForm,
 }: GoogleFormSheetPanelProps) {
-  const [existingSheetInput, setExistingSheetInput] = useState('');
   const [copiedUrl, setCopiedUrl] = useState(false);
 
   const handleCopyResponderUrl = async () => {
@@ -70,13 +64,9 @@ export function GoogleFormSheetPanel({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <FileSpreadsheet className="w-4 h-4 text-[#5BC4D9]" aria-hidden="true" />
-            <span>Google Form &amp; Sheet Sync</span>
+            <FileText className="w-4 h-4 text-[#5BC4D9]" aria-hidden="true" />
+            <span>Google Form Setup</span>
           </div>
-          <p className="mt-1 text-xs text-[#CFD5DC] leading-relaxed">
-            Connect Google Forms and Google Sheets to publish a live Google Form and
-            automatically record visitor submissions in a spreadsheet.
-          </p>
         </div>
 
         {!needsAuth && user && (
@@ -124,126 +114,74 @@ export function GoogleFormSheetPanel({
             label={isLoggingIn ? 'Connecting Google...' : 'Sign in with Google'}
           />
           <span className="text-[11px] text-[#9BA6B2]">
-            Required to create or sync with your Google Form &amp; Sheet
+            Sign in to generate a Google Form in your account
           </span>
         </div>
       ) : (
-        <div className="space-y-4">
-          {/* Action bar to create or connect */}
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onRequestCreateForm}
+            disabled={isBusy}
+            className="px-4 py-2 text-xs font-semibold text-white bg-[#C85008] rounded-md hover:bg-[#AE4406] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {createdForm ? 'Create New Google Form' : 'Create Google Form'}
+          </button>
+
+          {createdForm && createdForm.formId !== 'external-form' && (
             <button
               type="button"
-              onClick={onRequestCreateFormAndSheet}
+              onClick={onRefreshResponses}
               disabled={isBusy}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#C85008] rounded-md hover:bg-[#AE4406] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#00768E] rounded-md hover:bg-[#006175] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
             >
-              {createdForm && createdSheet
-                ? 'Create New Form & Sheet'
-                : 'Create Google Form & Sheet'}
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>
+                Refresh Responses ({formResponses.length})
+              </span>
             </button>
+          )}
+        </div>
+      )}
 
-            {createdForm && createdSheet && (
-              <button
-                type="button"
-                onClick={onRequestSyncResponses}
-                disabled={isBusy}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#00768E] rounded-md hover:bg-[#006175] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Sync Form Responses</span>
-              </button>
-            )}
+      {createdForm && (
+        <div className="rounded-lg bg-[#182026] border border-white/10 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-[#CFD5DC]">Live Google Form</span>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleCopyResponderUrl}
+              className="inline-flex items-center gap-1 text-[#5BC4D9] hover:underline cursor-pointer"
+            >
+              {copiedUrl ? (
+                <>
+                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Copied link</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Copy visitor link</span>
+                </>
+              )}
+            </button>
+            <a
+              href={createdForm.responderUri}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-[#F28B44] hover:underline"
+            >
+              <span>Open Form</span>
+              <ExternalLink className="w-3 h-3" aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              onClick={onClearSavedForm}
+              className="text-[#9BA6B2] hover:text-white cursor-pointer"
+            >
+              Reset
+            </button>
           </div>
-
-          {/* Connect existing Google Sheet */}
-          {!createdSheet && (
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="text"
-                value={existingSheetInput}
-                onChange={(e) => setExistingSheetInput(e.target.value)}
-                placeholder="Or paste existing Google Sheet URL or ID"
-                className="flex-1 px-3 py-2 text-xs rounded-md bg-[#182026] border border-white/15 text-white placeholder:text-[#8492A0] focus:outline-2 focus:outline-[#5BC4D9]"
-              />
-              <button
-                type="button"
-                onClick={() => onRequestConnectExistingSheet(existingSheetInput)}
-                disabled={isBusy || !existingSheetInput.trim()}
-                className="px-3.5 py-2 text-xs font-semibold text-white bg-white/10 hover:bg-white/20 disabled:opacity-50 rounded-md transition-colors cursor-pointer whitespace-nowrap"
-              >
-                Connect Sheet
-              </button>
-            </div>
-          )}
-
-          {/* Connected Resources Summary */}
-          {(createdForm || createdSheet) && (
-            <div className="rounded-lg bg-[#182026] border border-white/10 p-3.5 space-y-2.5 text-xs">
-              {createdForm && (
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[#CFD5DC]">Live Google Form</span>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={handleCopyResponderUrl}
-                      className="inline-flex items-center gap-1 text-[#5BC4D9] hover:underline cursor-pointer"
-                    >
-                      {copiedUrl ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Copied link</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Copy visitor link</span>
-                        </>
-                      )}
-                    </button>
-                    <a
-                      href={createdForm.responderUri}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-[#F28B44] hover:underline"
-                    >
-                      <span>Open Form</span>
-                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                    </a>
-                  </div>
-                </div>
-              )}
-
-              {createdSheet && (
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-                  <span className="text-[#CFD5DC]">
-                    Google Sheet ({createdSheet.sheetTitle})
-                  </span>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={onRefreshSheetRows}
-                      disabled={isBusy}
-                      className="inline-flex items-center gap-1 text-[#CFD5DC] hover:text-white cursor-pointer"
-                    >
-                      <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                      <span className="font-mono tabular-nums">
-                        {sheetRows.length} rows
-                      </span>
-                    </button>
-                    <a
-                      href={createdSheet.spreadsheetUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-[#5BC4D9] hover:underline"
-                    >
-                      <span>Open Sheet</span>
-                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                    </a>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
         </div>
       )}
     </div>

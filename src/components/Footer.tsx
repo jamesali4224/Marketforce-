@@ -10,7 +10,7 @@ export function Footer() {
             <MarketForceMark className="w-8 h-5 shrink-0" />
             <div>
               <p className="font-display text-base font-bold text-[#1C2127]">
-                Market Force Information® &amp; BARE Evaluator Network
+                Marketforce Evaluator Network
               </p>
               <p className="text-xs text-[#5A626A]">
                 400,000+ certified mystery shoppers across North America.
@@ -29,7 +29,7 @@ export function Footer() {
               What You Check
             </a>
             <a href="#benefits" className="hover:text-[#1C2127] transition-colors">
-              BARE Benefits
+              Evaluator Benefits
             </a>
             <a href="#register" className="hover:text-[#1C2127] transition-colors">
               Register Today
@@ -39,7 +39,7 @@ export function Footer() {
 
         <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#5A626A]">
           <p>
-            © Market Force Information, Inc. All other trademarks are the property of
+            © Marketforce. All other trademarks are the property of
             their respective holders.
           </p>
           <div className="flex flex-wrap items-center gap-4 font-mono">
