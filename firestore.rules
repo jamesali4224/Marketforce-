@@ -1,0 +1,153 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'jamesali4224@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidAvailability(val) {
+      return val is string && val in [
+        'Weekdays & Weekends (Most Flexible)',
+        'Weekdays Only',
+        'Evenings & Weekends',
+        'Weekends Only'
+      ];
+    }
+
+    function isValidVenuesList(venues) {
+      return venues is list
+        && venues.size() >= 1
+        && venues.size() <= 4
+        && venues[0] is string
+        && venues.hasOnly(['Retail Stores', 'Banks', 'Gas Stations', 'Post Office']);
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll([
+          'referenceId',
+          'fullName',
+          'email',
+          'phone',
+          'location',
+          'availability',
+          'venues',
+          'weeklyAssignments',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceId',
+          'fullName',
+          'email',
+          'phone',
+          'location',
+          'availability',
+          'venues',
+          'weeklyAssignments',
+          'notes',
+          'status',
+          'createdAt'
+        ])
+        && data.referenceId is string
+        && data.referenceId.size() >= 9
+        && data.referenceId.size() <= 24
+        && data.referenceId.matches('^MF-[0-9]{6}$')
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 100
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$')
+        && data.phone is string
+        && data.phone.size() >= 7
+        && data.phone.size() <= 30
+        && data.location is string
+        && data.location.size() >= 2
+        && data.location.size() <= 120
+        && isValidAvailability(data.availability)
+        && isValidVenuesList(data.venues)
+        && data.weeklyAssignments is number
+        && data.weeklyAssignments >= 1
+        && data.weeklyAssignments <= 12
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000))
+        && data.status is string
+        && data.status in ['submitted', 'reviewed']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    // Visitor Registration Submissions
+    match /registrations/{registrationId} {
+      // PII Protection: Only verified Marketforce admins can read/list registrations
+      allow get: if isValidId(registrationId) && isAdmin();
+      allow list: if isAdmin();
+
+      // Any visitor can submit a valid registration with status 'submitted' and server timestamp
+      allow create: if isValidId(registrationId)
+        && isValidRegistration(incoming())
+        && incoming().status == 'submitted'
+        && incoming().createdAt == request.time;
+
+      // Only verified admins can mark a registration as reviewed; applicant fields are immutable
+      allow update: if isValidId(registrationId)
+        && isAdmin()
+        && isValidRegistration(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().createdAt == existing().createdAt
+        && existing().status == 'submitted'
+        && incoming().status == 'reviewed';
+
+      allow delete: if isValidId(registrationId) && isAdmin();
+    }
+
+    // Admin Allowlist
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isAdmin() && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+  }
+}

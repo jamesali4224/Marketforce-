@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "Registration": {
+      "title": "Evaluator Registration",
+      "description": "Mystery shopper interest registration submitted through the Marketforce form.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 24,
+          "pattern": "^MF-[0-9]{6}$",
+          "description": "Unique Marketforce registration reference ID."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Applicant full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$",
+          "description": "Applicant email address."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30,
+          "description": "Applicant contact phone number."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "City and state or province."
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "Weekdays & Weekends (Most Flexible)",
+            "Weekdays Only",
+            "Evenings & Weekends",
+            "Weekends Only"
+          ],
+          "description": "Preferred evaluation schedule."
+        },
+        "venues": {
+          "type": "array",
+          "description": "Selected evaluation venues (bounded list of 0 to 4 venue labels)."
+        },
+        "weeklyAssignments": {
+          "type": "number",
+          "description": "Desired weekly assignment count (1 to 12)."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional prior customer service or evaluation experience."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "reviewed"],
+          "description": "Registration workflow status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the registration was submitted."
+        }
+      },
+      "required": [
+        "referenceId",
+        "fullName",
+        "email",
+        "phone",
+        "location",
+        "availability",
+        "venues",
+        "weeklyAssignments",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "Admin User",
+      "description": "Authorized Marketforce administrator record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/registrations/{registrationId}": {
+      "schema": {
+        "$ref": "#/entities/Registration"
+      },
+      "description": "Visitor evaluator registration submissions from the Marketforce form."
+    },
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Authorized Marketforce administrators allowed to review submissions."
+    }
+  }
+}

@@ -39,8 +39,8 @@ export function Footer() {
 
         <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#5A626A]">
           <p>
-            © Marketforce. All other trademarks are the property of
-            their respective holders.
+            © Marketforce. All other trademarks are the property of their respective
+            holders.
           </p>
           <div className="flex flex-wrap items-center gap-4 font-mono">
             <span>877.329.9621</span>

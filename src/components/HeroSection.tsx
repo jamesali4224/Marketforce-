@@ -45,8 +45,8 @@ export function HeroSection({ onRegisterClick }: HeroSectionProps) {
 
               <p className="mt-6 text-base sm:text-lg text-[#4A525B] leading-relaxed max-w-[60ch]">
                 We recruit certified Marketforce mystery shoppers from our network of
-                400,000 members across North America. Visit retail stores, restaurants,
-                movie theaters, banks, and more as a regular customer, share detailed
+                400,000 members across North America. Visit retail stores, banks, gas
+                stations, and post offices as a regular customer, share detailed
                 observations, and enjoy flexible hours with fair pay.
               </p>
             </div>

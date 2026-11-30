@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { BrandStandardsSection } from './components/BrandStandardsSection';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { FinancialImpactSection } from './components/FinancialImpactSection';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
@@ -38,29 +39,31 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#1C2127]">
-      <Navbar onRegisterClick={() => scrollToRegister()} />
+    <ErrorBoundary>
+      <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#1C2127]">
+        <Navbar onRegisterClick={() => scrollToRegister()} />
 
-      <main className="flex-1">
-        <HeroSection onRegisterClick={(venue) => scrollToRegister(venue)} />
+        <main className="flex-1">
+          <HeroSection onRegisterClick={(venue) => scrollToRegister(venue)} />
 
-        <BrandStandardsSection onRegisterClick={() => scrollToRegister()} />
+          <BrandStandardsSection onRegisterClick={() => scrollToRegister()} />
 
-        <FinancialImpactSection
-          selectedVenues={selectedVenues}
-          onToggleVenue={handleToggleVenue}
-          onJumpToRegister={() => scrollToRegister()}
-        />
+          <FinancialImpactSection
+            selectedVenues={selectedVenues}
+            onToggleVenue={handleToggleVenue}
+            onJumpToRegister={() => scrollToRegister()}
+          />
 
-        <SolutionsSection onRegisterClick={() => scrollToRegister()} />
+          <SolutionsSection onRegisterClick={() => scrollToRegister()} />
 
-        <LeadCaptureSection
-          selectedVenues={selectedVenues}
-          onToggleVenue={handleToggleVenue}
-        />
-      </main>
+          <LeadCaptureSection
+            selectedVenues={selectedVenues}
+            onToggleVenue={handleToggleVenue}
+          />
+        </main>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </ErrorBoundary>
   );
 }

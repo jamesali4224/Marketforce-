@@ -48,7 +48,7 @@ export function Navbar({ onRegisterClick }: NavbarProps) {
             href="#benefits"
             className="hover:text-[#1C2127] hover:underline underline-offset-4 decoration-[#C85008] transition-colors whitespace-nowrap shrink-0"
           >
-            Evaluator Benefits
+            Benefits
           </a>
           <a
             href="#register"
@@ -103,7 +103,7 @@ export function Navbar({ onRegisterClick }: NavbarProps) {
               onClick={handleNavClick}
               className="py-2 text-base font-medium text-[#1C2127] hover:text-[#C85008]"
             >
-              Evaluator Benefits
+              Benefits
             </a>
             <a
               href="#register"
